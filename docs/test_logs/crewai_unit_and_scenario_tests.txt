@@ -1,0 +1,22 @@
+collecting ... collected 18 items
+
+tests/test_docs_writer.py::test_requests_indices_and_styles PASSED       [  5%]
+tests/test_docs_writer.py::test_utf16_len_counts_emoji_as_two PASSED     [ 11%]
+tests/test_docs_writer.py::test_writer_create_validate_export PASSED     [ 16%]
+tests/test_kpi.py::test_coverage_and_quality PASSED                      [ 22%]
+tests/test_kpi.py::test_broken_link_rate PASSED                          [ 27%]
+tests/test_kpi.py::test_uncited_claims_flags_numbers_without_ids PASSED  [ 33%]
+tests/test_kpi.py::test_unknown_citations_detects_hallucinated_ids PASSED [ 38%]
+tests/test_kpi.py::test_compare_runs_reproducibility PASSED              [ 44%]
+tests/test_observability.py::test_retry_with_backoff_exponential PASSED  [ 50%]
+tests/test_observability.py::test_retry_gives_up_and_never_retries_budget PASSED [ 55%]
+tests/test_observability.py::test_usage_from_output_object_and_dict PASSED [ 61%]
+tests/test_observability.py::test_tracker_cost_latency_and_budget_flag PASSED [ 66%]
+tests/test_observability.py::test_tracker_records_errors PASSED          [ 72%]
+tests/test_scenario_golden.py::test_kpis_match_golden PASSED             [ 77%]
+tests/test_scenario_golden.py::test_document_has_template_structure PASSED [ 83%]
+tests/test_serpapi_core.py::test_parse_and_cache PASSED                  [ 88%]
+tests/test_serpapi_core.py::test_rate_limit_backoff_then_success PASSED  [ 94%]
+tests/test_serpapi_core.py::test_api_error_and_missing_key PASSED        [100%]
+
+============================== 18 passed in 0.05s ==============================

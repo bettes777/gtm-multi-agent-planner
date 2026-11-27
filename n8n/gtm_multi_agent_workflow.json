@@ -1,0 +1,862 @@
+{
+  "name": "GTM Multi-Agent Planner (Head Planner + Research + Analyst + Strategy)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "521c629c-92eb-58a9-980f-1a38d9b1559a",
+      "name": "When clicking 'Execute workflow'",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "gtm-plan",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "ca656725-5896-56d6-aa5b-c2c7db3ed1f6",
+      "name": "Webhook: POST /gtm-plan",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        500
+      ],
+      "webhookId": "de907d10-588a-5456-86ec-48185d75f15c"
+    },
+    {
+      "parameters": {
+        "jsCode": "const BRIEF = {\n \"brief_id\": \"buildsync-ai-v1\",\n \"disclaimer\": \"BuildSync AI is a fictional product created for this portfolio project.\",\n \"product_name\": \"BuildSync AI\",\n \"one_liner\": \"An AI coordination assistant that turns construction meetings, RFIs and submittals into tracked action items and stakeholder-ready updates.\",\n \"target_market\": \"Mid-sized general contractors (roughly 50-500 employees) in the United States, commercial and institutional building projects\",\n \"problem\": \"Project engineers and project managers spend significant time writing meeting minutes, chasing RFI and submittal responses, and preparing owner/stakeholder updates. Information is spread across email, PDFs and project-management platforms, so action items slip and owners get inconsistent status reports.\",\n \"proposed_capabilities\": [\n  \"Meeting capture: OAC and subcontractor meeting minutes with owners and due dates for each action item\",\n  \"RFI and submittal tracker assistant: drafts responses, flags overdue items, summarises open risks\",\n  \"Stakeholder update generator: weekly owner reports in a consistent template\",\n  \"Integrations with existing construction project-management platforms rather than replacing them\"\n ],\n \"business_goals\": [\n  \"Define 2-3 ideal customer profiles (ICPs)\",\n  \"Find a differentiated position against existing construction-management platforms and generic AI note-takers\",\n  \"Recommend a pricing approach and launch plan for the first 6 months\"\n ],\n \"constraints\": {\n  \"budget_cap_usd_per_run\": 1.5,\n  \"max_latency_minutes\": 15,\n  \"geography\": \"United States\",\n  \"launch_window\": \"first 6 months after beta\"\n },\n \"research_questions\": [\n  {\n   \"id\": \"Q1\",\n   \"question\": \"Who are the main competitors and adjacent products (construction PM platforms with AI features, and generic AI meeting assistants) and what AI coordination features do they offer today?\"\n  },\n  {\n   \"id\": \"Q2\",\n   \"question\": \"What publicly listed pricing or packaging do the main competitors use (per user, per project, by construction volume, quote-only)?\"\n  },\n  {\n   \"id\": \"Q3\",\n   \"question\": \"What are the most commonly reported pain points of project managers and project engineers around RFIs, submittals and meeting minutes?\"\n  },\n  {\n   \"id\": \"Q4\",\n   \"question\": \"How large is the US construction-management software market, according to published market reports, and how fast is it reported to grow?\"\n  },\n  {\n   \"id\": \"Q5\",\n   \"question\": \"What is the current level of AI adoption among US contractors, according to industry surveys?\"\n  },\n  {\n   \"id\": \"Q6\",\n   \"question\": \"Which roles typically buy or influence the purchase of construction software at mid-sized general contractors?\"\n  },\n  {\n   \"id\": \"Q7\",\n   \"question\": \"Which integrations (PM platforms, document management, email/calendar) would a coordination assistant need to be adopted?\"\n  },\n  {\n   \"id\": \"Q8\",\n   \"question\": \"What data security, privacy or contractual concerns do contractors raise about AI tools handling project documents?\"\n  },\n  {\n   \"id\": \"Q9\",\n   \"question\": \"Which channels (industry associations, trade shows, partner marketplaces, publications) do construction software vendors use to reach contractors?\"\n  },\n  {\n   \"id\": \"Q10\",\n   \"question\": \"What recent product launches or announcements (last 12-18 months) show where competitors are taking AI in construction?\"\n  }\n ]\n};\n// Webhook callers can POST {\"brief\": {...}} to override the embedded sample brief.\nconst body = ($input.first().json || {}).body || {};\nconst brief = body.brief || BRIEF;\nconst ts = new Date().toISOString().replace(/[-:T.Z]/g, '').slice(0, 14);\nconst run_id = `n8n-${ts}-${Math.random().toString(36).slice(2, 6)}`;\nconst config = {\n  mcp_base: 'http://127.0.0.1:8000',          // research MCP server (REST helpers)\n  budget_cap_usd: (brief.constraints || {}).budget_cap_usd || 1.5,\n  usd_per_1k_input: 0.00025,                   // ASSUMED prices - check your provider's price list\n  usd_per_1k_output: 0.002,\n  research_context_multiplier: 8               // tool results inflate research context; rough factor\n};\nconst qs = brief.research_questions.map(q => `- ${q.id}: ${q.question}`).join('\\n');\nconst brief_text = `Product: ${brief.product_name} (${brief.disclaimer || ''})\nOne-liner: ${brief.one_liner}\nTarget market: ${brief.target_market}\nProblem: ${brief.problem}\nCapabilities: ${(brief.proposed_capabilities || []).join('; ')}\nBusiness goals: ${(brief.business_goals || []).join('; ')}\nConstraints: ${JSON.stringify(brief.constraints || {})}\nResearch questions:\n${qs}`;\nconsole.log(`[run ${run_id}] started`);\nreturn [{ json: { run_id, brief, brief_text, config, started_at: new Date().toISOString(),\n                  stage_record: { stage: 'start', t_ms: Date.now(), in_chars: 0, out_chars: 0 } } }];\n"
+      },
+      "id": "42f53c24-e2b1-58a4-8d42-dc3192e8b417",
+      "name": "Load Brief",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are the Head Planner. Read the product brief and produce a research plan.\n\nBRIEF:\n{{ $json.brief_text }}\n\nFor EVERY research question in the brief (same IDs; do not add or drop any), write 2-3 precise Google search queries and the source types to prefer.\nReturn ONLY valid JSON, no commentary, in this shape:\n{\"objective\": \"...\", \"questions\": [{\"id\": \"Q1\", \"question\": \"...\", \"search_queries\": [\"...\", \"...\"], \"preferred_sources\": [\"...\"]}], \"out_of_scope\": [\"...\"]}",
+        "options": {
+          "systemMessage": "You are a senior product-strategy lead (orchestrator and documenter). You write focused research plans and never present uncited facts as certain.",
+          "maxIterations": 5
+        }
+      },
+      "id": "40468179-c44a-512e-907c-c961b04797e5",
+      "name": "Head Planner",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        440,
+        300
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "model": "gpt-5-mini",
+        "options": {}
+      },
+      "id": "2c1e0fb3-7871-5ac4-85aa-f04a67f6094f",
+      "name": "Azure OpenAI: Planner",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAzureOpenAi",
+      "typeVersion": 1,
+      "position": [
+        440,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "\n// ---- shared helpers (repeated in each Code node because n8n nodes are isolated)\nfunction parseJson(s) {\n  const fence = s.match(/```(?:json)?\\s*([\\s\\S]*?)```/);\n  const t = fence ? fence[1] : s.slice(s.indexOf('{'), s.lastIndexOf('}') + 1);\n  return JSON.parse(t);\n}\nfunction stageRecords() {\n  // Each log node emits {stage, t_ms, in_chars, out_chars}. Latency = gap since previous record.\n  const names = ['Load Brief', 'Log: Plan', 'Log: Research', 'Quality Gate', 'Log: Analysis', 'Log: Strategy', 'Log: Summary'];\n  const recs = [];\n  for (const n of names) { try { recs.push($(n).first().json.stage_record); } catch (e) { /* node not run yet */ } }\n  return recs.filter(Boolean);\n}\nfunction costReport(cfg) {\n  const recs = stageRecords();\n  const rows = [];\n  for (let i = 1; i < recs.length; i++) {\n    const r = recs[i];\n    const tin = Math.round(r.in_chars / 4), tout = Math.round(r.out_chars / 4);   // ~4 chars per token (estimate)\n    const cost = tin / 1000 * cfg.usd_per_1k_input + tout / 1000 * cfg.usd_per_1k_output;\n    rows.push({ stage: r.stage, latency_s: +((r.t_ms - recs[i - 1].t_ms) / 1000).toFixed(1),\n                est_tokens_in: tin, est_tokens_out: tout, est_cost_usd: +cost.toFixed(5) });\n  }\n  const total = rows.reduce((a, r) => a + r.est_cost_usd, 0);\n  return { stages: rows, total_est_cost_usd: +total.toFixed(5),\n           total_latency_s: recs.length ? +((Date.now() - recs[0].t_ms) / 1000).toFixed(1) : 0,\n           budget_cap_usd: cfg.budget_cap_usd, over_budget: total > cfg.budget_cap_usd };\n}\n\nconst lb = $('Load Brief').first().json;\nconst out = $input.first().json.output || '';\nlet plan, parse_ok = true;\ntry { plan = parseJson(out); } catch (e) { parse_ok = false; plan = { objective: 'fallback plan (planner output was not valid JSON)', questions: [] }; }\n// Guard: keep exactly the brief's questions, in order\nconst byId = Object.fromEntries((plan.questions || []).map(q => [q.id, q]));\nplan.questions = lb.brief.research_questions.map(q => byId[q.id] || { ...q, search_queries: [q.question] });\nconst questions_block = plan.questions.map(q =>\n  `${q.id}: ${q.question}\\n  queries: ${(q.search_queries || []).join(' | ')}\\n  prefer: ${(q.preferred_sources || []).join(', ')}`).join('\\n');\nconsole.log(`[run ${lb.run_id}] plan parsed=${parse_ok} questions=${plan.questions.length}`);\nreturn [{ json: { plan, parse_ok, questions_block,\n  stage_record: { stage: 'head_planner_plan', t_ms: Date.now(), in_chars: lb.brief_text.length + 1500, out_chars: out.length } } }];\n"
+      },
+      "id": "fde49792-2f60-5e50-9a83-083f1a5e518c",
+      "name": "Log: Plan",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Run ID: {{ $('Load Brief').first().json.run_id }}\nProduct context: {{ $('Load Brief').first().json.brief.product_name }} - {{ $('Load Brief').first().json.brief.one_liner }} Target: {{ $('Load Brief').first().json.brief.target_market }}\n\nResearch these questions:\n{{ $json.questions_block }}\n\nMethod for each question:\n1. Search with the SerpAPI tool using the planned queries.\n2. Open the 1-3 most credible results with the fetch_page tool and read them. Prefer primary sources (official vendor pages, government data, company announcements) and top-tier sources (trade associations, research firms, major publications). Avoid forums and SEO blogs.\n3. For each useful fact call register_evidence with run_id \"{{ $('Load Brief').first().json.run_id }}\", the question_id, a one-sentence claim in your own words, the exact URL you fetched, the page title and a short snippet. Record 2-4 facts per question where possible.\n\nRules: only register facts that appear on a page you actually fetched. Never invent URLs, numbers or quotes. If nothing credible is found, leave the question unanswered.\nFinish with a short summary listing answered and unanswered question IDs.",
+        "options": {
+          "systemMessage": "You are the Research Agent (finder), a meticulous desk researcher. Every fact you keep must be registered with register_evidence so it receives an evidence ID.",
+          "maxIterations": 60
+        }
+      },
+      "id": "f9a9165f-3d59-5caa-88fb-702b4a797ac8",
+      "name": "Research Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        880,
+        300
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "model": "gpt-5-mini",
+        "options": {}
+      },
+      "id": "1b239cd0-8fe7-556c-bd8e-e9aade504982",
+      "name": "Azure OpenAI: Research",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAzureOpenAi",
+      "typeVersion": 1,
+      "position": [
+        800,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "gl": "us",
+          "hl": "en"
+        }
+      },
+      "id": "7131a236-5e3a-592a-bdfb-63aa9e3717de",
+      "name": "SerpAPI",
+      "type": "@n8n/n8n-nodes-langchain.toolSerpApi",
+      "typeVersion": 1,
+      "position": [
+        920,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "sseEndpoint": "http://127.0.0.1:8000/sse",
+        "include": "selected",
+        "includeTools": [
+          "fetch_page",
+          "register_evidence",
+          "classify_source"
+        ]
+      },
+      "id": "64f39ca5-219a-54d4-baf5-929d157cddbe",
+      "name": "MCP Research Tools",
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1,
+      "position": [
+        1040,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst lb = $('Load Brief').first().json;\nconst plan = $('Log: Plan').first().json;\nconst out = $input.first().json.output || '';\nconst in_chars = (plan.questions_block.length + 2500) * lb.config.research_context_multiplier;\nconsole.log(`[run ${lb.run_id}] research agent finished`);\nreturn [{ json: { research_notes: out,\n  stage_record: { stage: 'research_agent', t_ms: Date.now(), in_chars, out_chars: out.length * 3 } } }];\n"
+      },
+      "id": "edc8dbf2-7588-55ba-a7fe-0ae791a5d174",
+      "name": "Log: Research",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Load Brief').first().json.config.mcp_base }}/api/evidence/{{ $('Load Brief').first().json.run_id }}/check_links",
+        "options": {
+          "timeout": 180000
+        }
+      },
+      "id": "dbc68cde-939b-5cb5-a222-1f18729dd472",
+      "name": "MCP: Ledger + Link Check",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1320,
+        300
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "jsCode": "\n// ---- shared helpers (repeated in each Code node because n8n nodes are isolated)\nfunction parseJson(s) {\n  const fence = s.match(/```(?:json)?\\s*([\\s\\S]*?)```/);\n  const t = fence ? fence[1] : s.slice(s.indexOf('{'), s.lastIndexOf('}') + 1);\n  return JSON.parse(t);\n}\nfunction stageRecords() {\n  // Each log node emits {stage, t_ms, in_chars, out_chars}. Latency = gap since previous record.\n  const names = ['Load Brief', 'Log: Plan', 'Log: Research', 'Quality Gate', 'Log: Analysis', 'Log: Strategy', 'Log: Summary'];\n  const recs = [];\n  for (const n of names) { try { recs.push($(n).first().json.stage_record); } catch (e) { /* node not run yet */ } }\n  return recs.filter(Boolean);\n}\nfunction costReport(cfg) {\n  const recs = stageRecords();\n  const rows = [];\n  for (let i = 1; i < recs.length; i++) {\n    const r = recs[i];\n    const tin = Math.round(r.in_chars / 4), tout = Math.round(r.out_chars / 4);   // ~4 chars per token (estimate)\n    const cost = tin / 1000 * cfg.usd_per_1k_input + tout / 1000 * cfg.usd_per_1k_output;\n    rows.push({ stage: r.stage, latency_s: +((r.t_ms - recs[i - 1].t_ms) / 1000).toFixed(1),\n                est_tokens_in: tin, est_tokens_out: tout, est_cost_usd: +cost.toFixed(5) });\n  }\n  const total = rows.reduce((a, r) => a + r.est_cost_usd, 0);\n  return { stages: rows, total_est_cost_usd: +total.toFixed(5),\n           total_latency_s: recs.length ? +((Date.now() - recs[0].t_ms) / 1000).toFixed(1) : 0,\n           budget_cap_usd: cfg.budget_cap_usd, over_budget: total > cfg.budget_cap_usd };\n}\n\nconst lb = $('Load Brief').first().json;\nconst res = $input.first().json;                       // from POST /api/evidence/{run_id}/check_links\nconst all = res.evidence || [];\nconst evidence = all.filter(e => e.link_ok);           // drop broken links before analysis\nconst qids = lb.brief.research_questions.map(q => q.id);\nconst answered = new Set(evidence.map(e => e.question_id));\nconst coverage = qids.length ? qids.filter(q => answered.has(q)).length / qids.length : 0;\nconst good = evidence.filter(e => ['primary', 'top_tier'].includes(e.source_tier)).length;\nconst source_quality = evidence.length ? good / evidence.length : 0;\nconst evidence_block = evidence.map(e => `${e.evidence_id} [${e.question_id}] (${e.source_tier}) ${e.claim} - ${e.url}`).join('\\n') || '(no evidence recorded)';\nconst stage_record = { stage: 'link_check', t_ms: Date.now(), in_chars: 0, out_chars: 0 };\nconst cost = costReport(lb.config);\nconst over_budget = cost.over_budget;\nconsole.log(`[run ${lb.run_id}] evidence=${evidence.length} broken=${all.length - evidence.length} coverage=${coverage.toFixed(2)} quality=${source_quality.toFixed(2)} est_cost=$${cost.total_est_cost_usd}`);\nreturn [{ json: { evidence, evidence_block, broken_removed: all.length - evidence.length,\n  coverage: +coverage.toFixed(3), source_quality: +source_quality.toFixed(3),\n  unanswered: qids.filter(q => !answered.has(q)), over_budget, cost_so_far: cost, stage_record } }];\n"
+      },
+      "id": "3b33e439-ca5d-5378-9475-1c108bb72b71",
+      "name": "Quality Gate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "b1d6a0e2-0000-4000-8000-000000000001",
+              "leftValue": "={{ $json.over_budget }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "af039c26-9efd-59e4-a845-e49c50afd324",
+      "name": "Within Budget?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst lb = $('Load Brief').first().json;\nconst qg = $input.first().json;\nconsole.log(`[run ${lb.run_id}] STOPPED: estimated spend $${qg.cost_so_far.total_est_cost_usd} exceeds cap $${lb.config.budget_cap_usd}`);\nreturn [{ json: { run_id: lb.run_id, status: 'stopped_over_budget', cost: qg.cost_so_far, evidence: qg.evidence } }];\n"
+      },
+      "id": "82182613-bfae-5b89-a21e-a962c29d0dc0",
+      "name": "Stop: Over Budget",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1980,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Product brief:\n{{ $('Load Brief').first().json.brief_text }}\n\nEvidence ledger (cite these IDs; do not use facts that are not in this list):\n{{ $('Quality Gate').first().json.evidence_block }}\n\nWrite a Markdown market analysis with exactly these sections:\n## Competitor Table  (table: Competitor | Type | Target customer | AI coordination features | Evidence)\n## Pricing Matrix  (table: Competitor | Pricing model | Published price points | Notes | Evidence; write \"Not published\" or \"Not found in evidence\" rather than guessing)\n## Market Context  (market size, growth and AI adoption findings, each with its evidence ID)\n## SWOT (for BuildSync AI)\n## 7P Synthesis  (Product, Price, Place, Promotion, People, Process, Physical evidence)\n## Evidence Gaps\n\nRules: every sentence or table row that states a fact, number or price ends with its evidence ID(s), e.g. [E4]. Interpretations start with \"Interpretation:\". Do not invent numbers.",
+        "options": {
+          "systemMessage": "You are the Analyst Agent (sense-maker). You separate facts (cited) from interpretation (labelled).",
+          "maxIterations": 5
+        }
+      },
+      "id": "0db9a4f3-7f2a-531f-aeb6-d6683ae3c78c",
+      "name": "Analyst Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        1980,
+        300
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "model": "gpt-5-mini",
+        "options": {}
+      },
+      "id": "f991ca3c-9e6c-58ce-8268-23df59c979bc",
+      "name": "Azure OpenAI: Analyst",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAzureOpenAi",
+      "typeVersion": 1,
+      "position": [
+        1980,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst lb = $('Load Brief').first().json;\nconst out = $input.first().json.output || '';\nconsole.log(`[run ${lb.run_id}] analyst_agent finished, ${out.length} chars`);\nreturn [{ json: { output: out,\n  stage_record: { stage: 'analyst_agent', t_ms: Date.now(), in_chars: lb.brief_text.length + $('Quality Gate').first().json.evidence_block.length + 1500, out_chars: out.length } } }];\n"
+      },
+      "id": "5052b69a-169d-5d30-9fee-96acf8536697",
+      "name": "Log: Analysis",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2200,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Product brief:\n{{ $('Load Brief').first().json.brief_text }}\n\nMarket analysis:\n{{ $('Log: Analysis').first().json.output }}\n\nEvidence ledger:\n{{ $('Quality Gate').first().json.evidence_block }}\n\nWrite a Markdown go-to-market plan with exactly these sections:\n## Ideal Customer Profiles (2-3 ICPs: firm type and size, buyer and user roles, triggers, pains)\n## Value Proposition (positioning statement + 3 differentiators vs the competitors analysed)\n## Messaging (table: Audience | Key message | Proof point with evidence ID or \"assumption\")\n## Pricing Approach (label proposed figures as \"assumption\")\n## Channels (prioritised, with why each fits the ICPs)\n## Launch Plan (month-by-month for months 1-6: goals, activities, owner role)\n## Success Metrics (targets labelled as assumptions)\n## Risks and Mitigations\n\nRules: cite evidence IDs for every factual claim, e.g. [E2]; mark proposals not backed by evidence \"(assumption)\". Be specific and feasible for a small team.",
+        "options": {
+          "systemMessage": "You are the Strategy Agent (planner), a B2B SaaS go-to-market strategist with construction-technology experience.",
+          "maxIterations": 5
+        }
+      },
+      "id": "0a9bd5bf-b7e0-51bb-996b-ba0a88399baa",
+      "name": "Strategy Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        2420,
+        300
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "model": "gpt-5-mini",
+        "options": {}
+      },
+      "id": "9651330e-e517-58b8-ad6e-a344fb4bfeda",
+      "name": "Azure OpenAI: Strategy",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAzureOpenAi",
+      "typeVersion": 1,
+      "position": [
+        2420,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst lb = $('Load Brief').first().json;\nconst out = $input.first().json.output || '';\nconsole.log(`[run ${lb.run_id}] strategy_agent finished, ${out.length} chars`);\nreturn [{ json: { output: out,\n  stage_record: { stage: 'strategy_agent', t_ms: Date.now(), in_chars: lb.brief_text.length + $('Quality Gate').first().json.evidence_block.length + $('Log: Analysis').first().json.output.length + 1500, out_chars: out.length } } }];\n"
+      },
+      "id": "71e9834f-b989-572e-86a9-d4811f2c4703",
+      "name": "Log: Strategy",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2640,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are compiling the final GTM document for {{ $('Load Brief').first().json.brief.product_name }}.\n\nAnalysis:\n{{ $('Log: Analysis').first().json.output }}\n\nGTM plan:\n{{ $('Log: Strategy').first().json.output }}\n\nQuality metrics: coverage {{ $('Quality Gate').first().json.coverage }}, source quality {{ $('Quality Gate').first().json.source_quality }}, unanswered questions {{ $('Quality Gate').first().json.unanswered.join(', ') || 'none' }}.\n\nWrite an executive summary (150-250 words, no heading) for leadership: the opportunity, recommended positioning and first ICP, the top 3 launch actions, and the main evidence gaps or risks. Cite evidence IDs for facts. Then add a short paragraph starting \"Confidence note:\" explaining what the quality metrics mean for how much to trust this plan.",
+        "options": {
+          "systemMessage": "You are a senior product-strategy lead (orchestrator and documenter). You write focused research plans and never present uncited facts as certain.",
+          "maxIterations": 5
+        }
+      },
+      "id": "42cf560d-095f-502b-b2e5-631fc819b08b",
+      "name": "Head Planner: Executive Summary",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        2860,
+        300
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "model": "gpt-5-mini",
+        "options": {}
+      },
+      "id": "5191e0ae-30e2-5312-8d91-408f6bfdc790",
+      "name": "Azure OpenAI: Documenter",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAzureOpenAi",
+      "typeVersion": 1,
+      "position": [
+        2860,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst lb = $('Load Brief').first().json;\nconst out = $input.first().json.output || '';\nconsole.log(`[run ${lb.run_id}] head_planner_document finished, ${out.length} chars`);\nreturn [{ json: { output: out,\n  stage_record: { stage: 'head_planner_document', t_ms: Date.now(), in_chars: lb.brief_text.length + $('Log: Analysis').first().json.output.length + $('Log: Strategy').first().json.output.length, out_chars: out.length } } }];\n"
+      },
+      "id": "0e33b7cb-47ce-5889-8351-208ad7c13ae4",
+      "name": "Log: Summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3080,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "\n// ---- shared helpers (repeated in each Code node because n8n nodes are isolated)\nfunction parseJson(s) {\n  const fence = s.match(/```(?:json)?\\s*([\\s\\S]*?)```/);\n  const t = fence ? fence[1] : s.slice(s.indexOf('{'), s.lastIndexOf('}') + 1);\n  return JSON.parse(t);\n}\nfunction stageRecords() {\n  // Each log node emits {stage, t_ms, in_chars, out_chars}. Latency = gap since previous record.\n  const names = ['Load Brief', 'Log: Plan', 'Log: Research', 'Quality Gate', 'Log: Analysis', 'Log: Strategy', 'Log: Summary'];\n  const recs = [];\n  for (const n of names) { try { recs.push($(n).first().json.stage_record); } catch (e) { /* node not run yet */ } }\n  return recs.filter(Boolean);\n}\nfunction costReport(cfg) {\n  const recs = stageRecords();\n  const rows = [];\n  for (let i = 1; i < recs.length; i++) {\n    const r = recs[i];\n    const tin = Math.round(r.in_chars / 4), tout = Math.round(r.out_chars / 4);   // ~4 chars per token (estimate)\n    const cost = tin / 1000 * cfg.usd_per_1k_input + tout / 1000 * cfg.usd_per_1k_output;\n    rows.push({ stage: r.stage, latency_s: +((r.t_ms - recs[i - 1].t_ms) / 1000).toFixed(1),\n                est_tokens_in: tin, est_tokens_out: tout, est_cost_usd: +cost.toFixed(5) });\n  }\n  const total = rows.reduce((a, r) => a + r.est_cost_usd, 0);\n  return { stages: rows, total_est_cost_usd: +total.toFixed(5),\n           total_latency_s: recs.length ? +((Date.now() - recs[0].t_ms) / 1000).toFixed(1) : 0,\n           budget_cap_usd: cfg.budget_cap_usd, over_budget: total > cfg.budget_cap_usd };\n}\n\nconst lb = $('Load Brief').first().json;\nconst qg = $('Quality Gate').first().json;\nconst analysis = $('Log: Analysis').first().json.output;\nconst strategy = $('Log: Strategy').first().json.output;\nconst summary = $('Log: Summary').first().json.output;\nconst ev = qg.evidence;\nconst known = new Set(ev.map(e => e.evidence_id));\n\n// ---- hallucination checks: uncited factual lines and unknown evidence IDs\nconst CITE = /\\[(E\\d+)\\]/g, FACT = /(\\$\\s?\\d|\\d+(\\.\\d+)?\\s?%|\\b\\d{2,}\\b)/;\nconst TIMELINE = /\\b(months?|weeks?|days?|phase|q|icp|step|tier)\\s*\\d+(\\s*[-\u2013\\/]\\s*\\d+)*\\b|\\b30\\/60\\/90\\b/gi;\nconst body = analysis + '\\n' + strategy;\nconst uncited = body.split('\\n').map(l => l.trim()).filter(l => {\n  if (!l || l.startsWith('#') || /^[|\\-:\\s]+$/.test(l)) return false;\n  const probe = l.replace(CITE, '').replace(TIMELINE, '');\n  return FACT.test(probe) && !/\\[E\\d+\\]/.test(l) && !/assumption/i.test(l);\n});\nconst cited = [...body.matchAll(CITE)].map(m => m[1]);\nconst unknown_ids = [...new Set(cited.filter(id => !known.has(id)))];\nconst sections = ['Competitor Table', 'Pricing Matrix', 'SWOT', '7P', 'Ideal Customer Profiles',\n                  'Value Proposition', 'Messaging', 'Channels', 'Launch Plan'];\nconst missing_sections = sections.filter(s => !body.toLowerCase().includes(s.toLowerCase()));\n\n// ---- plain-text document (the Google Docs node inserts plain text)\nconst md2txt = s => s.replace(/^#{1,6}\\s+/gm, '').replace(/\\*\\*(.+?)\\*\\*/g, '$1').replace(/^\\s*[-*]\\s+/gm, '\u2022 ');\nconst cost = costReport(lb.config);\nconst H = ['EXECUTIVE SUMMARY', 'RESEARCH QUESTIONS AND COVERAGE', 'MARKET ANALYSIS', 'GO-TO-MARKET PLAN',\n           'EVIDENCE LEDGER', 'RUN METRICS AND QUALITY CHECKS'];\nconst covLines = lb.brief.research_questions.map(q => {\n  const ids = ev.filter(e => e.question_id === q.id).map(e => e.evidence_id);\n  return `${q.id} | ${ids.length ? 'Answered' : 'NOT ANSWERED'} | ${ids.join(', ') || '-'} | ${q.question}`; }).join('\\n');\nconst ledger = ev.map(e => `${e.evidence_id} [${e.question_id}] (${e.source_tier}, accessed ${String(e.accessed_at).slice(0, 10)}) ${e.claim}\\n    ${e.url}`).join('\\n');\nconst doc_text = [\n  `${lb.brief.product_name} - Market Research and Go-to-Market Plan`,\n  `Generated ${new Date().toISOString()} by the n8n multi-agent workflow. Run ID: ${lb.run_id}. ${lb.brief.disclaimer || ''}`,\n  'Facts carry evidence IDs like [E1] that point to the Evidence Ledger. Items marked (assumption) are proposals to validate.', '',\n  H[0], md2txt(summary), '',\n  H[1], covLines, '',\n  H[2], md2txt(analysis), '',\n  H[3], md2txt(strategy), '',\n  H[4], ledger, '',\n  H[5],\n  `Coverage: ${(qg.coverage * 100).toFixed(0)}% (target >= 90%)`,\n  `Source quality (primary/top-tier): ${(qg.source_quality * 100).toFixed(0)}% (target >= 80%)`,\n  `Broken links found and removed: ${qg.broken_removed} (final document: 0 broken)`,\n  `Latency so far: ${(cost.total_latency_s / 60).toFixed(1)} min (target < 15)`,\n  `Estimated cost: $${cost.total_est_cost_usd} (cap $${lb.config.budget_cap_usd}; token counts estimated at 4 chars/token)`,\n  `Uncited factual lines flagged: ${uncited.length}`,\n  `Unknown evidence IDs cited: ${unknown_ids.join(', ') || 'none'}`,\n  `Missing required sections: ${missing_sections.join(', ') || 'none'}`,\n  ...cost.stages.map(s => `  ${s.stage}: ${s.latency_s}s, ~${s.est_tokens_in} in / ~${s.est_tokens_out} out tokens, ~$${s.est_cost_usd}`),\n  ...(uncited.length ? ['Lines flagged as possibly uncited:', ...uncited.slice(0, 25).map(l => '  \u2022 ' + l)] : [])\n].join('\\n');\nreturn [{ json: { doc_title: `${lb.brief.product_name} GTM Plan (n8n) ${new Date().toISOString().slice(0, 16).replace('T', ' ')}`,\n  doc_text, required_headings: H, kpis: { coverage: qg.coverage, source_quality: qg.source_quality,\n  broken_links_removed: qg.broken_removed, uncited_claims_count: uncited.length, unknown_citation_ids: unknown_ids,\n  missing_sections }, cost } }];\n"
+      },
+      "id": "ae5b43fb-4d05-5986-85b0-6314968ea922",
+      "name": "Docs Writer: Assemble",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3300,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "driveId": "myDrive",
+        "folderId": "default",
+        "title": "={{ $json.doc_title }}"
+      },
+      "id": "38ec1c6b-3edc-59e1-9ccc-1e63e6947760",
+      "name": "Create Google Doc",
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        3520,
+        300
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "operation": "update",
+        "documentURL": "={{ $json.id || $json.documentId }}",
+        "actionsUi": {
+          "actionFields": [
+            {
+              "object": "text",
+              "action": "insert",
+              "locationChoice": "endOfSegmentLocation",
+              "text": "={{ $('Docs Writer: Assemble').first().json.doc_text }}"
+            }
+          ]
+        }
+      },
+      "id": "3f89b1fa-bcb6-5ee7-b799-972bd10abc71",
+      "name": "Write Plan to Doc",
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        3740,
+        300
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "operation": "get",
+        "documentURL": "={{ $('Create Google Doc').first().json.id || $('Create Google Doc').first().json.documentId }}",
+        "simple": true
+      },
+      "id": "0f9623e7-a738-5f3a-b76f-7642e536735e",
+      "name": "Read Back Doc",
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        3960,
+        300
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst lb = $('Load Brief').first().json;\nconst dw = $('Docs Writer: Assemble').first().json;\nconst qg = $('Quality Gate').first().json;\nconst created = $('Create Google Doc').first().json;\nconst doc_id = created.id || created.documentId;\nconst content = String($input.first().json.content || JSON.stringify($input.first().json)).toUpperCase();\nconst missing = dw.required_headings.filter(h => !content.includes(h));\nconst total_latency_s = +((Date.now() - lb.stage_record.t_ms) / 1000).toFixed(1);\nconst run_log = {\n  run_id: lb.run_id, implementation: 'n8n', started_at: lb.started_at, finished_at: new Date().toISOString(),\n  total_latency_s, latency_under_15_min: total_latency_s < 900,\n  google_doc_url: `https://docs.google.com/document/d/${doc_id}/edit`,\n  post_write_validation: { valid: missing.length === 0, missing_headings: missing },\n  kpis: dw.kpis, cost: dw.cost, within_budget: !dw.cost.over_budget,\n  evidence: qg.evidence\n};\nconsole.log(`[run ${lb.run_id}] DONE in ${total_latency_s}s, doc ${run_log.google_doc_url}, valid=${missing.length === 0}`);\nreturn [{ json: run_log }];\n"
+      },
+      "id": "cfe6c3be-e096-5b9e-b2af-2d467782b895",
+      "name": "Validate Doc + Run Log",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4180,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Create Google Doc').first().json.id || $('Create Google Doc').first().json.documentId }}"
+        },
+        "options": {
+          "googleFileConversion": {
+            "conversion": {
+              "docsToFormat": "application/pdf"
+            }
+          },
+          "fileName": "gtm_plan.pdf"
+        }
+      },
+      "id": "da7b1364-10d9-5fc7-afa8-55a19c1f9cf7",
+      "name": "Export PDF",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        4400,
+        300
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "content": "## GTM Multi-Agent Planner (n8n)\nTrigger \u2192 Head Planner \u2192 Research Agent (SerpAPI + MCP) \u2192 link check + quality gate \u2192 Analyst \u2192 Strategy \u2192 Head Planner summary \u2192 Docs Writer \u2192 Google Docs \u2192 validation \u2192 PDF.\n\nBefore running: start the MCP server (`uv run research-mcp`), then select credentials on every Azure OpenAI, SerpAPI, Google Docs and Google Drive node.",
+        "height": 220,
+        "width": 520
+      },
+      "id": "aec80d8c-2af1-589e-8236-a9887b217c44",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        200,
+        -60
+      ]
+    }
+  ],
+  "connections": {
+    "Azure OpenAI: Planner": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Head Planner",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Azure OpenAI: Research": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Research Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SerpAPI": {
+      "ai_tool": [
+        [
+          {
+            "node": "Research Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MCP Research Tools": {
+      "ai_tool": [
+        [
+          {
+            "node": "Research Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Azure OpenAI: Analyst": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Analyst Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Azure OpenAI: Strategy": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Strategy Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Azure OpenAI: Documenter": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Head Planner: Executive Summary",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking 'Execute workflow'": {
+      "main": [
+        [
+          {
+            "node": "Load Brief",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook: POST /gtm-plan": {
+      "main": [
+        [
+          {
+            "node": "Load Brief",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Brief": {
+      "main": [
+        [
+          {
+            "node": "Head Planner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Head Planner": {
+      "main": [
+        [
+          {
+            "node": "Log: Plan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log: Plan": {
+      "main": [
+        [
+          {
+            "node": "Research Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Research Agent": {
+      "main": [
+        [
+          {
+            "node": "Log: Research",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log: Research": {
+      "main": [
+        [
+          {
+            "node": "MCP: Ledger + Link Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MCP: Ledger + Link Check": {
+      "main": [
+        [
+          {
+            "node": "Quality Gate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Quality Gate": {
+      "main": [
+        [
+          {
+            "node": "Within Budget?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyst Agent": {
+      "main": [
+        [
+          {
+            "node": "Log: Analysis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log: Analysis": {
+      "main": [
+        [
+          {
+            "node": "Strategy Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Strategy Agent": {
+      "main": [
+        [
+          {
+            "node": "Log: Strategy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log: Strategy": {
+      "main": [
+        [
+          {
+            "node": "Head Planner: Executive Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Head Planner: Executive Summary": {
+      "main": [
+        [
+          {
+            "node": "Log: Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log: Summary": {
+      "main": [
+        [
+          {
+            "node": "Docs Writer: Assemble",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Docs Writer: Assemble": {
+      "main": [
+        [
+          {
+            "node": "Create Google Doc",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Google Doc": {
+      "main": [
+        [
+          {
+            "node": "Write Plan to Doc",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write Plan to Doc": {
+      "main": [
+        [
+          {
+            "node": "Read Back Doc",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Back Doc": {
+      "main": [
+        [
+          {
+            "node": "Validate Doc + Run Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Doc + Run Log": {
+      "main": [
+        [
+          {
+            "node": "Export PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Within Budget?": {
+      "main": [
+        [
+          {
+            "node": "Analyst Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stop: Over Budget",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all"
+  },
+  "pinData": {},
+  "tags": []
+}

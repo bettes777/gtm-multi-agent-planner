@@ -1,0 +1,37 @@
+{
+  "brief_id": "buildsync-ai-v1",
+  "disclaimer": "BuildSync AI is a fictional product created for this portfolio project.",
+  "product_name": "BuildSync AI",
+  "one_liner": "An AI coordination assistant that turns construction meetings, RFIs and submittals into tracked action items and stakeholder-ready updates.",
+  "target_market": "Mid-sized general contractors (roughly 50-500 employees) in the United States, commercial and institutional building projects",
+  "problem": "Project engineers and project managers spend significant time writing meeting minutes, chasing RFI and submittal responses, and preparing owner/stakeholder updates. Information is spread across email, PDFs and project-management platforms, so action items slip and owners get inconsistent status reports.",
+  "proposed_capabilities": [
+    "Meeting capture: OAC and subcontractor meeting minutes with owners and due dates for each action item",
+    "RFI and submittal tracker assistant: drafts responses, flags overdue items, summarises open risks",
+    "Stakeholder update generator: weekly owner reports in a consistent template",
+    "Integrations with existing construction project-management platforms rather than replacing them"
+  ],
+  "business_goals": [
+    "Define 2-3 ideal customer profiles (ICPs)",
+    "Find a differentiated position against existing construction-management platforms and generic AI note-takers",
+    "Recommend a pricing approach and launch plan for the first 6 months"
+  ],
+  "constraints": {
+    "budget_cap_usd_per_run": 1.50,
+    "max_latency_minutes": 15,
+    "geography": "United States",
+    "launch_window": "first 6 months after beta"
+  },
+  "research_questions": [
+    {"id": "Q1", "question": "Who are the main competitors and adjacent products (construction PM platforms with AI features, and generic AI meeting assistants) and what AI coordination features do they offer today?"},
+    {"id": "Q2", "question": "What publicly listed pricing or packaging do the main competitors use (per user, per project, by construction volume, quote-only)?"},
+    {"id": "Q3", "question": "What are the most commonly reported pain points of project managers and project engineers around RFIs, submittals and meeting minutes?"},
+    {"id": "Q4", "question": "How large is the US construction-management software market, according to published market reports, and how fast is it reported to grow?"},
+    {"id": "Q5", "question": "What is the current level of AI adoption among US contractors, according to industry surveys?"},
+    {"id": "Q6", "question": "Which roles typically buy or influence the purchase of construction software at mid-sized general contractors?"},
+    {"id": "Q7", "question": "Which integrations (PM platforms, document management, email/calendar) would a coordination assistant need to be adopted?"},
+    {"id": "Q8", "question": "What data security, privacy or contractual concerns do contractors raise about AI tools handling project documents?"},
+    {"id": "Q9", "question": "Which channels (industry associations, trade shows, partner marketplaces, publications) do construction software vendors use to reach contractors?"},
+    {"id": "Q10", "question": "What recent product launches or announcements (last 12-18 months) show where competitors are taking AI in construction?"}
+  ]
+}

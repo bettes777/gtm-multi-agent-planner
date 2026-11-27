@@ -1,0 +1,219 @@
+[
+  {
+    "run_id": "n8n-20261125225247-03ca",
+    "implementation": "n8n",
+    "started_at": "2026-11-25T22:52:47.400Z",
+    "finished_at": "2026-11-26T01:35:30.188Z",
+    "total_latency_s": 9762.8,
+    "latency_under_15_min": false,
+    "google_doc_url": "(redacted: private Google Doc)",
+    "post_write_validation": {
+      "valid": true,
+      "missing_headings": []
+    },
+    "kpis": {
+      "coverage": 1,
+      "source_quality": 0.846,
+      "broken_links_removed": 8,
+      "uncited_claims_count": 2,
+      "unknown_citation_ids": [],
+      "missing_sections": []
+    },
+    "cost": {
+      "stages": [
+        {
+          "stage": "head_planner_plan",
+          "latency_s": 6234.8,
+          "est_tokens_in": 903,
+          "est_tokens_out": 1165,
+          "est_cost_usd": 0.00256
+        },
+        {
+          "stage": "research_agent",
+          "latency_s": 15.1,
+          "est_tokens_in": 11644,
+          "est_tokens_out": 0,
+          "est_cost_usd": 0.00291
+        },
+        {
+          "stage": "link_check",
+          "latency_s": 17.2,
+          "est_tokens_in": 0,
+          "est_tokens_out": 0,
+          "est_cost_usd": 0
+        },
+        {
+          "stage": "analyst_agent",
+          "latency_s": 60.9,
+          "est_tokens_in": 1685,
+          "est_tokens_out": 2037,
+          "est_cost_usd": 0.0045
+        },
+        {
+          "stage": "strategy_agent",
+          "latency_s": 60.1,
+          "est_tokens_in": 3723,
+          "est_tokens_out": 3312,
+          "est_cost_usd": 0.00755
+        },
+        {
+          "stage": "head_planner_document",
+          "latency_s": 72.1,
+          "est_tokens_in": 5877,
+          "est_tokens_out": 490,
+          "est_cost_usd": 0.00245
+        }
+      ],
+      "total_est_cost_usd": 0.01997,
+      "total_latency_s": 6472.2,
+      "budget_cap_usd": 1.5,
+      "over_budget": false
+    },
+    "within_budget": true,
+    "evidence": [
+      {
+        "evidence_id": "E1",
+        "question_id": "Q1",
+        "claim": "Procore markets 'Procore AI' as construction-native AI that executes workflows, processes multimodal media (drawings, PDFs, audio, video), and uses a proprietary reasoning model called Magpie trained on 20+ years of industry data and 3 million builds.",
+        "url": "https://www.procore.com/ai",
+        "source_title": "AI Construction Software | ProcoreProcore Company LogoAngle DownAngle DownAngle DownAngle DownAngle DownSearchGlobeChevron DownHamburgerAngle DownAngle DownAngle DownAngle DownAngle DownChevron DownPlusPlusPlusPlusPlusPlusPlusPlusPlusPlusPlusPlusPlusPlusPlusPlusPlusPlusMinusPlusPlusPlusPlus",
+        "snippet": "Procore AI brings the deep insight of a construction veteran to your digital workflows... Built on a foundation of over 20 years of industry data and 3 million global builds... Our proprietary reasoning model, Magpie, is specifically trained on industry data... Add multimodal media into agent working memory\u2014not just docs",
+        "source_tier": "primary",
+        "accessed_at": "2026-11-25T22:54:10+00:00",
+        "link_ok": true
+      },
+      {
+        "evidence_id": "E2",
+        "question_id": "Q1",
+        "claim": "Fireflies.ai provides real-time meeting transcription, instant AI-generated notes, action items extraction, meeting search, analytics (talk time, sentiment), and automation via AI agents and rules.",
+        "url": "https://fireflies.ai/features",
+        "source_title": "Fireflies.ai | AI Teammate to transcribe, summarize, analyze meetings, Real time AI note taker",
+        "snippet": "Get More Things Done With Your Meetings... Transcription AI Summaries Action Items... Works in Real-Time Get live transcripts, instant notes, and action items as your meetings happen... Advanced Analytics & Admin Controls Analyze talk time, sentiment, and trends with speaker insights and team-level metrics.",
+        "source_tier": "primary",
+        "accessed_at": "2026-11-25T22:56:27+00:00",
+        "link_ok": true
+      },
+      {
+        "evidence_id": "E3",
+        "question_id": "Q2",
+        "claim": "Procore's pricing page states pricing is custom/quote-based and highlights unlimited users/data with per-contract annual pricing, and asks visitors to request a custom quote.",
+        "url": "https://www.procore.com/pricing",
+        "source_title": "Procore - Plans and Pricing [Estimate] | ProcoreProcore Company LogoAngle DownAngle DownAngle DownAngle DownAngle DownSearchGlobeChevron DownHamburgerAngle DownAngle DownAngle DownAngle DownAngle DownMinusPlusPlusPlusPlusPlusPlusPlus",
+        "snippet": "Start here to get a custom quote... Every annual contract is designed to support everyone on your project \u2014 with fixed, predictable pricing... Unlimited Users... Start here to get a custom quote.",
+        "source_tier": "primary",
+        "accessed_at": "2026-11-25T22:59:38+00:00",
+        "link_ok": true
+      },
+      {
+        "evidence_id": "E4",
+        "question_id": "Q3",
+        "claim": "Common RFI management challenges include slow response times, lost or untracked RFIs, unclear questions leading to rework, and answers not reaching the right parties.",
+        "url": "https://constructible.trimble.com/construction-industry/common-challenges-rfi-management",
+        "source_title": "Construction Blog Homepage | Trimble",
+        "snippet": "What are the most common RFI management challenges? Slow responses, lost RFIs, unclear questions, unnecessary RFIs, answers that don't reach ...",
+        "source_tier": "primary",
+        "accessed_at": "2026-11-25T23:08:03+00:00",
+        "link_ok": true
+      },
+      {
+        "evidence_id": "E7",
+        "question_id": "Q1",
+        "claim": "Otter.ai Enterprise product page lists features including real-time transcription, automated summaries, insights and extraction of action items for meetings suitable for use as meeting minutes.",
+        "url": "https://otter.ai/products/enterprise",
+        "source_title": "Otter Voice Meeting Notes - Otter.ai",
+        "snippet": "Otter AI Meeting Agent supports real-time transcription, live chat, automated summaries, insights, and action items. Work Mode and Live Assist are here.",
+        "source_tier": "primary",
+        "accessed_at": "2026-11-25T23:21:44+00:00",
+        "link_ok": true
+      },
+      {
+        "evidence_id": "E8",
+        "question_id": "Q2",
+        "claim": "Procore's pricing page states pricing is custom and starts with a custom quote, emphasizes unlimited users/data and that customers must request a quote rather than publish per-user or per-project rates.",
+        "url": "https://www.procore.com/pricing",
+        "source_title": "Procore - Plans and Pricing",
+        "snippet": "See Pricing Start here to get a custom quote. Help us get to know your team's needs to get started now... Unlimited Users... We'll never charge you for adding more users... Start here to get a custom quote.",
+        "source_tier": "primary",
+        "accessed_at": "2026-11-25T23:24:52+00:00",
+        "link_ok": true
+      },
+      {
+        "evidence_id": "E9",
+        "question_id": "Q2",
+        "claim": "Buildertrend's pricing page requests businesses answer questions and schedule a call to receive a custom quote, promotes unlimited users/projects and does not publish per-user or per-project public rates.",
+        "url": "https://buildertrend.com/pricing/",
+        "source_title": "Construction Management Software Pricing | Buildertrend",
+        "snippet": "Get your custom quote for the platform that does it all... Discover pricing tailored to help your business thrive. Simply answer a few quick questions about your business, then schedule a call with our team... Unlimited users Unlimited projects... Get your custom quote.",
+        "source_tier": "secondary",
+        "accessed_at": "2026-11-25T23:28:02+00:00",
+        "link_ok": true
+      },
+      {
+        "evidence_id": "E12",
+        "question_id": "Q9",
+        "claim": "Procore reaches contractors through a partner marketplace (Procore Marketplace) where apps, integrations and partners list solutions for the ecosystem.",
+        "url": "https://marketplace.procore.com/",
+        "source_title": "Procore Marketplace",
+        "snippet": "Procore Marketplace",
+        "source_tier": "primary",
+        "accessed_at": "2026-11-25T23:40:41+00:00",
+        "link_ok": true
+      },
+      {
+        "evidence_id": "E15",
+        "question_id": "Q1",
+        "claim": "Fireflies.ai provides real-time transcription, instant summaries and extracted action items for meetings, positioning it as a generic AI meeting assistant used across industries.",
+        "url": "https://fireflies.ai/features",
+        "source_title": "Fireflies.ai | AI Teammate to transcribe, summarize, analyze meetings, Real time AI note taker",
+        "snippet": "Get live transcripts, instant notes, and action items as your meetings happen. Ask or Extract Anything With Fireflies Turn hours of conversation into answers, follow-ups, and get work done.",
+        "source_tier": "primary",
+        "accessed_at": "2026-11-25T23:57:30+00:00",
+        "link_ok": true
+      },
+      {
+        "evidence_id": "E16",
+        "question_id": "Q1",
+        "claim": "Otter.ai's Meeting Assistant offers real-time transcription, automated summaries, action item extraction and live assist features to support meeting productivity.",
+        "url": "https://otter.ai/product/meeting-assistant",
+        "source_title": "Otter Voice Meeting Notes - Otter.ai",
+        "snippet": "\"\"",
+        "source_tier": "primary",
+        "accessed_at": "2026-11-25T23:58:32+00:00",
+        "link_ok": true
+      },
+      {
+        "evidence_id": "E17",
+        "question_id": "Q2",
+        "claim": "Procore lists pricing as 'contact sales' on its site rather than publishing per-user or per-project prices, indicating a quote-only/enterprise sales model.",
+        "url": "https://www.procore.com/",
+        "source_title": "Procore",
+        "snippet": "Call us at (866) 477-6267 to speak with a product expert.",
+        "source_tier": "primary",
+        "accessed_at": "2026-11-26T00:02:46+00:00",
+        "link_ok": true
+      },
+      {
+        "evidence_id": "E18",
+        "question_id": "Q2",
+        "claim": "Buildertrend's pricing page requests businesses to answer questions and schedule a call for a customized quote, indicating pricing is quote-based rather than published per user or per project.",
+        "url": "https://www.buildertrend.com/pricing/",
+        "source_title": "Construction Management Software Pricing | Buildertrend",
+        "snippet": "Get your custom quote for the platform that does it all: Simply answer a few quick questions about your business, then schedule a call with our team. We will review your customized quote and discuss different options available to you.",
+        "source_tier": "secondary",
+        "accessed_at": "2026-11-26T00:05:54+00:00",
+        "link_ok": true
+      },
+      {
+        "evidence_id": "E21",
+        "question_id": "Q9",
+        "claim": "Procore reaches contractors via its Procore Marketplace, a partner app marketplace that lists hundreds of integrations and partner solutions.",
+        "url": "https://marketplace.procore.com/",
+        "source_title": "Procore Marketplace",
+        "snippet": "Procore Marketplace",
+        "source_tier": "primary",
+        "accessed_at": "2026-11-26T00:19:39+00:00",
+        "link_ok": true
+      }
+    ]
+  }
+]

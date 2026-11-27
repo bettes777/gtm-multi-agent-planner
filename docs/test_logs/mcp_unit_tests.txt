@@ -1,0 +1,16 @@
+
+tests/test_tools_impl.py::test_html_to_text_strips_scripts_and_nav PASSED [  7%]
+tests/test_tools_impl.py::test_fetch_page_saves_snapshot_and_uses_cache PASSED [ 15%]
+tests/test_tools_impl.py::test_fetch_page_rejects_non_http PASSED        [ 23%]
+tests/test_tools_impl.py::test_backoff_retries_429_then_succeeds PASSED  [ 30%]
+tests/test_tools_impl.py::test_backoff_does_not_retry_404 PASSED         [ 38%]
+tests/test_tools_impl.py::test_check_url_broken_and_head_fallback PASSED [ 46%]
+tests/test_tools_impl.py::test_classify_source[https://www.procore.com/pricing-primary] PASSED [ 53%]
+tests/test_tools_impl.py::test_classify_source[https://construction.autodesk.com/-primary] PASSED [ 61%]
+tests/test_tools_impl.py::test_classify_source[https://www.census.gov/construction-primary] PASSED [ 69%]
+tests/test_tools_impl.py::test_classify_source[https://www.agc.org/research-top_tier] PASSED [ 76%]
+tests/test_tools_impl.py::test_classify_source[https://www.reddit.com/r/Construction-low] PASSED [ 84%]
+tests/test_tools_impl.py::test_classify_source[https://someblog.example.com/post-secondary] PASSED [ 92%]
+tests/test_tools_impl.py::test_register_evidence_assigns_ids_and_dedupes PASSED [100%]
+
+============================== 13 passed in 0.06s ==============================

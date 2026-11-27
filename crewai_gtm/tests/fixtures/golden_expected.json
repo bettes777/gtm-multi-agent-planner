@@ -1,0 +1,13 @@
+{
+  "_note": "Golden expectations for the fixed BuildSync AI brief + synthetic fixtures.",
+  "coverage": 0.9,
+  "coverage_target_met": true,
+  "source_quality": 0.778,
+  "source_quality_target_met": false,
+  "broken_link_rate": 0.0,
+  "evidence_count": 18,
+  "uncited_claims_count": 1,
+  "unknown_citation_ids": ["E99"],
+  "all_sections_present": true,
+  "doc_headings": ["Executive Summary", "Research Questions and Coverage", "Market Analysis", "Go-to-Market Plan", "Evidence Ledger", "Run Metrics and Quality Checks"]
+}

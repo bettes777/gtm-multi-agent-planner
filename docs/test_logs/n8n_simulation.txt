@@ -1,0 +1,16 @@
+   log: [run n8n-20261121150733-rgoi] started
+   log: [run n8n-20261121150733-rgoi] plan parsed=true questions=10
+   log: [run n8n-20261121150733-rgoi] research agent finished
+   log: [run n8n-20261121150733-rgoi] evidence=18 broken=1 coverage=0.90 quality=0.78 est_cost=$0.00327
+   log: [run n8n-20261121150733-rgoi] analyst_agent finished, 840 chars
+   log: [run n8n-20261121150733-rgoi] strategy_agent finished, 629 chars
+   log: [run n8n-20261121150733-rgoi] head_planner_document finished, 60 chars
+   log: [run n8n-20261121150733-rgoi] DONE in 0s, doc https://docs.google.com/document/d/DOC123/edit, valid=true
+
+KPIs: {"coverage":0.9,"source_quality":0.778,"broken_links_removed":1,"uncited_claims_count":1,"unknown_citation_ids":["E99"],"missing_sections":[]}
+Cost stages: ["head_planner_plan","research_agent","link_check","analyst_agent","strategy_agent","head_planner_document"]
+Doc URL: https://docs.google.com/document/d/DOC123/edit | doc length: 6340 chars
+   log: [run n8n-20261121150733-rgoi] evidence=18 broken=1 coverage=0.90 quality=0.78 est_cost=$0.0051
+   log: [run n8n-20261121150733-rgoi] STOPPED: estimated spend $0.0051 exceeds cap $0.000001
+Over-budget branch status: stopped_over_budget
+SIMULATION PASSED

@@ -1,0 +1,18 @@
+{
+  "_comment": "Heuristic source-quality tiers for the BuildSync AI brief. primary = official vendor, government or standards sources; top_tier = recognised industry bodies, research firms and major publications; low = forums and user-generated content. Anything else is 'secondary'. .gov/.edu/.int/.mil default to primary. Review and adjust for your own market.",
+  "primary": [
+    "procore.com", "autodesk.com", "trimble.com", "oracle.com", "bentley.com",
+    "census.gov", "bls.gov", "osha.gov", "nist.gov", "sec.gov",
+    "otter.ai", "fireflies.ai", "microsoft.com", "zoom.com", "zoom.us"
+  ],
+  "top_tier": [
+    "agc.org", "abc.org", "enr.com", "constructiondive.com", "dodge.construction.com",
+    "mckinsey.com", "deloitte.com", "pwc.com", "kpmg.com", "ey.com",
+    "gartner.com", "forrester.com", "idc.com",
+    "reuters.com", "wsj.com", "bloomberg.com", "ft.com", "nytimes.com", "cnbc.com",
+    "techcrunch.com", "hbr.org"
+  ],
+  "low": [
+    "reddit.com", "quora.com", "medium.com", "pinterest.com", "facebook.com"
+  ]
+}

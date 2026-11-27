@@ -1,0 +1,24 @@
+== 1. Health check
+{"status":"ok","server":"research-mcp"}
+== 2. Open SSE stream
+session endpoint: /messages/?session_id=7b3ca2c9dfd5405483af0fb65bc16932
+== 3. initialize + initialized
+POST 202
+POST 202
+== 4. tools/list
+POST 202
+== 5. tools/call classify_source
+POST 202
+== 6. tools/call register_evidence
+POST 202
+== 7. tools/call list_evidence
+POST 202
+
+== Responses received on the SSE stream:
+{"id":1,"tools":[],"content":"null","error":null}
+{"id":2,"tools":["fetch_page","check_url","classify_source","register_evidence","list_evidence"],"content":"null","error":null}
+{"id":3,"tools":[],"content":"{\n  \"url\": \"https://www.census.gov/construction/c30/c30index.html\",\n  \"domain\": \"census.gov\",\n  \"tier\": \"primary\",\n  \"counts_as_quality\": true\n}","error":null}
+{"id":4,"tools":[],"content":"{\n  \"evidence_id\": \"E1\",\n  \"question_id\": \"Q1\",\n  \"claim\": \"Test claim from curl\",\n  \"url\": \"https://www.agc.org/\",\n  \"source_title\": \"\",\n  \"snippet\": \"\",\n  \"so","error":null}
+{"id":5,"tools":[],"content":"{\n  \"run_id\": \"curl-test\",\n  \"count\": 1,\n  \"evidence\": [\n    {\n      \"evidence_id\": \"E1\",\n      \"question_id\": \"Q1\",\n      \"claim\": \"Test claim from curl\",\n    ","error":null}
+== 5 JSON-RPC responses (expected 5)
+PASS

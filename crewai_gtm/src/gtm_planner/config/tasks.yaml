@@ -1,0 +1,117 @@
+plan_task:
+  description: >
+    Read this product brief and produce a research plan.
+
+    BRIEF:
+    {brief_text}
+
+    For EVERY research question listed in the brief (keep the same IDs, do not add or
+    drop questions), write 2-3 precise Google search queries and the source types to
+    prefer. Add a one-sentence objective and a short out-of-scope list.
+  expected_output: A ResearchPlan with one entry per brief question (same IDs).
+
+research_task:
+  description: >
+    Run ID: {run_id}
+
+    Product context: {brief_summary}
+
+    Web search results have already been collected for each research question.
+    Each result shows its source tier in brackets: primary and top_tier are the most
+    credible; avoid low.
+
+    {candidates_block}
+
+    For each question, choose the 2-3 most credible results that actually answer it,
+    preferring primary and top_tier sources over secondary ones, and record each one
+    by calling register_evidence with run_id "{run_id}", the
+    question_id (e.g. Q1), a one-sentence claim in your own words supported by the
+    snippet, the result URL exactly as shown, the result title and the snippet text.
+    Do not search or browse. Use only what the snippets say. Never invent URLs,
+    numbers or quotes. Record at least 2 facts per question whenever the results
+    allow; if no result answers a question, leave it unanswered.
+  expected_output: >
+    A ResearchSummary listing answered and unanswered question IDs, with short notes
+    on gaps.
+
+analysis_task:
+  description: >
+    Product brief:
+    {brief_text}
+
+    Evidence ledger (cite these IDs; do not use facts that are not in this list):
+    {evidence_block}
+
+    Write a Markdown market analysis with exactly these sections:
+    ## Competitor Table
+    A Markdown table: Competitor | Type (PM platform / AI meeting tool / other) | Target
+    customer | AI coordination features | Evidence. One row per competitor in the evidence.
+    ## Pricing Matrix
+    A Markdown table: Competitor | Pricing model | Published price points | Notes | Evidence.
+    Write "Not published" or "Not found in evidence" rather than guessing a price.
+    ## Market Context
+    Market size, growth and AI-adoption findings, each with its evidence ID.
+    ## SWOT (for BuildSync AI)
+    Strengths, Weaknesses, Opportunities, Threats as bullet lists.
+    ## 7P Synthesis
+    Product, Price, Place, Promotion, People, Process, Physical evidence - 1-3 bullets each.
+    ## Evidence Gaps
+    Bullet list of questions that the evidence does not answer well.
+
+    Rules: every sentence or table row that states a fact, number or price must end with
+    its evidence ID(s) in square brackets, e.g. [E4]. Interpretations start with
+    "Interpretation:". Do not invent numbers.
+  expected_output: A Markdown analysis containing all six sections, with [E#] citations.
+
+strategy_task:
+  description: >
+    Product brief:
+    {brief_text}
+
+    Market analysis (from the Analyst Agent):
+    {analysis_md}
+
+    Evidence ledger:
+    {evidence_block}
+
+    Write a Markdown go-to-market plan with exactly these sections:
+    ## Ideal Customer Profiles
+    2-3 ICPs, each with firm type and size, buyer and user roles, triggers, pains.
+    ## Value Proposition
+    One positioning statement plus 3 differentiators against the competitors analysed.
+    ## Messaging
+    A Markdown table: Audience | Key message | Proof point (with evidence ID or "assumption").
+    ## Pricing Approach
+    Recommended model and rationale relative to the pricing matrix; label figures you
+    propose (not found in evidence) as "assumption".
+    ## Channels
+    Prioritised channels with why each fits the ICPs.
+    ## Launch Plan
+    Month-by-month plan for months 1-6 with goals, activities and an owner role.
+    ## Success Metrics
+    Leading and lagging metrics with targets labelled as assumptions.
+    ## Risks and Mitigations
+    Top 4-5 risks.
+
+    Rules: cite evidence IDs for every factual claim, e.g. [E2]. Mark proposals that are not
+    backed by evidence with "(assumption)". Be specific and feasible for a small team.
+  expected_output: A Markdown GTM plan containing all eight sections.
+
+summary_task:
+  description: >
+    You are compiling the final GTM document for: {product_name}.
+
+    Analysis:
+    {analysis_md}
+
+    GTM plan:
+    {strategy_md}
+
+    Quality metrics for this run (JSON): {kpis_json}
+
+    Write a Markdown "Executive Summary" (no heading; 150-250 words) for leadership:
+    the opportunity, the recommended positioning and first ICP, the top 3 launch actions,
+    and the main evidence gaps or risks. Cite evidence IDs for facts. Then add a short
+    paragraph titled "Confidence note" explaining what the quality metrics mean for how
+    much to trust this plan.
+  expected_output: An executive summary in Markdown followed by a confidence note.
